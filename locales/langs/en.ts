@@ -663,6 +663,8 @@ export const en = {
     title: 'Save the date',
     description: 'Send each guest their link so they can save the date and confirm attendance.',
     messages: {
+      invitationEs: 'Invitation in Spanish',
+      invitationEn: 'Invitation in English',
       abroadEsFormal: 'Abroad, in Spanish (formal)',
       abroadEsWarm: 'Abroad, in Spanish (warm)',
       abroadEnFormal: 'Abroad, in English (formal)',
@@ -689,6 +691,14 @@ export const en = {
     family: '+{count} on their link',
     sentAt: 'Sent {date}',
     noPhone: 'No phone',
+    delivery: {
+      send: 'Send invitation',
+      saveTheDate: 'Save the date',
+      invitation: 'Invitation',
+      sent: 'Sent {date}',
+      pending: 'Not sent',
+      markInvitation: 'Mark invitation sent',
+    },
     sentShort: 'sent',
     actions: {
       whatsapp: 'Send on WhatsApp',

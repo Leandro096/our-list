@@ -144,3 +144,32 @@ export function joinNames(names: string[], lang: MessageLang): string {
   const and = lang === 'en' ? 'and' : /^(hi(?!e)|i)/i.test(last.trim()) ? 'e' : 'y';
   return `${names.slice(0, -1).join(', ')} ${and} ${last}`;
 }
+
+// ---- Final invitation, sent to guests who already confirmed ----
+
+export interface InvitationOption {
+  id: string;
+  lang: MessageLang;
+  labelKey: string;
+  body: string;
+  bodyPlural: string;
+}
+
+export const INVITATION_OPTIONS: InvitationOption[] = [
+  {
+    id: 'es',
+    lang: 'es',
+    labelKey: 'invitationEs',
+    body: '¡Hola {nombre}! 🤍\n\nGracias por confirmar. Nos hace muy felices que nos acompañes el {fecha}.\n\nAquí está tu invitación con los detalles y tu pase de entrada. Guarda este enlace y muestra el código QR en la recepción:\n{enlace}\n\n¡Un abrazo grande!\n{pareja}',
+    bodyPlural:
+      '¡Hola {nombre}! 🤍\n\nGracias por confirmar. Nos hace muy felices que nos acompañen el {fecha}.\n\nAquí está su invitación con los detalles y su pase de entrada. Guarden este enlace y muestren el código QR en la recepción:\n{enlace}\n\n¡Un abrazo grande!\n{pareja}',
+  },
+  {
+    id: 'en',
+    lang: 'en',
+    labelKey: 'invitationEn',
+    body: 'Hi {nombre}! 🤍\n\nThank you for confirming. We are so happy you will join us on {fecha}.\n\nHere is your invitation with all the details and your entry pass. Keep this link and show the QR code at the reception:\n{enlace}\n\nWith love,\n{pareja}',
+    bodyPlural:
+      'Hi {nombre}! 🤍\n\nThank you for confirming. We are so happy you will join us on {fecha}.\n\nHere is your invitation with all the details and your entry pass. Keep this link and show the QR code at the reception:\n{enlace}\n\nWith love,\n{pareja}',
+  },
+];

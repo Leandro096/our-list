@@ -53,7 +53,7 @@ export default async function GuestsPage({
   // The paginated list function does not return the save-the-date fields, so fetch them for this page.
   const { data: shareFields } = await supabase
     .from('guests')
-    .select('id, short_code, invitation_sent_at')
+    .select('id, short_code, invitation_sent_at, pass_sent_at')
     .in(
       'id',
       pageGuests.map((g) => g.id)

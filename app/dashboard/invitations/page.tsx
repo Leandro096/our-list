@@ -11,7 +11,9 @@ export default async function InvitationsPage() {
   const [{ data: guests }, { data: members }, headersList] = await Promise.all([
     supabase
       .from('guests')
-      .select('id, first_name, last_name, phone, short_code, invitation_sent_at, status')
+      .select(
+        'id, first_name, last_name, phone, short_code, invitation_sent_at, pass_sent_at, status'
+      )
       .is('parent_guest_id', null)
       .order('first_name'),
     supabase

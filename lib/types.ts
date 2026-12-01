@@ -63,6 +63,7 @@ export interface Guest {
   invitation_guid: string;
   short_code: string;
   invitation_sent_at: string | null;
+  pass_sent_at: string | null;
   first_name: string;
   last_name: string;
   email: string | null;

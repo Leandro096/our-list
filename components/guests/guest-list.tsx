@@ -31,6 +31,7 @@ import { deleteGuestAction, bulkDeleteGuestsAction } from '@/app/dashboard/guest
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { ShareMenu } from '@/components/invitations/share-menu';
+import { DeliveryStatus } from '@/components/invitations/delivery-status';
 import { Dialog, DialogTitle, DialogHeader, DialogContent } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -810,6 +811,14 @@ export function GuestList({
                     </p>
                     {guest.email && (
                       <p className="truncate text-xs text-muted-foreground">{guest.email}</p>
+                    )}
+                    {!guest.parent_guest_id && guest.short_code && (
+                      <DeliveryStatus
+                        className="mt-1"
+                        saveTheDateSentAt={guest.invitation_sent_at ?? null}
+                        invitationSentAt={guest.pass_sent_at ?? null}
+                        confirmed={guest.status === 'confirmed'}
+                      />
                     )}
                     {/* The status column is hidden on small screens: show it under the name */}
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground md:hidden">

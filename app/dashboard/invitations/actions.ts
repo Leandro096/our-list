@@ -9,7 +9,8 @@ import { requireAuth, ForbiddenError, UnauthorizedError } from '@/lib/server-aut
 
 export async function markInvitationSentAction(
   guestId: string,
-  sent: boolean
+  sent: boolean,
+  kind: 'save_the_date' | 'invitation' = 'save_the_date'
 ): Promise<{ ok: true; sentAt: string | null } | { ok: false; error: string }> {
   const supabase = await createClient();
 
@@ -27,7 +28,7 @@ export async function markInvitationSentAction(
   const sentAt = sent ? new Date().toISOString() : null;
   const { error } = await supabase
     .from('guests')
-    .update({ invitation_sent_at: sentAt })
+    .update(kind === 'invitation' ? { pass_sent_at: sentAt } : { invitation_sent_at: sentAt })
     .eq('id', guestId);
 
   if (error) return { ok: false, error: 'save_failed' };

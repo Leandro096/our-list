@@ -669,6 +669,8 @@ export const es: Dictionary = {
     description:
       'Envía a cada invitado su enlace para que aparte la fecha y confirme su asistencia.',
     messages: {
+      invitationEs: 'Invitación en español',
+      invitationEn: 'Invitación en inglés',
       abroadEsFormal: 'Fuera del país, en español (formal)',
       abroadEsWarm: 'Fuera del país, en español (cercano)',
       abroadEnFormal: 'Fuera del país, en inglés (formal)',
@@ -695,6 +697,14 @@ export const es: Dictionary = {
     family: '+{count} en su enlace',
     sentAt: 'Enviada el {date}',
     noPhone: 'Sin teléfono',
+    delivery: {
+      send: 'Enviar invitación',
+      saveTheDate: 'Save the date',
+      invitation: 'Invitación',
+      sent: 'Enviado el {date}',
+      pending: 'Sin enviar',
+      markInvitation: 'Marcar invitación enviada',
+    },
     sentShort: 'enviado',
     actions: {
       whatsapp: 'Enviar por WhatsApp',

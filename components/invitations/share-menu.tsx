@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Copy, Check, ChevronDown, MessageCircle } from 'lucide-react';
 
-import { joinNames, MESSAGE_OPTIONS } from '@/lib/invitation-messages';
+import { joinNames, MESSAGE_OPTIONS, INVITATION_OPTIONS } from '@/lib/invitation-messages';
 import { buildWhatsappUrl, buildInvitationUrl, renderInvitationMessage } from '@/lib/invitation';
 
 import { toast } from '@/hooks';
@@ -29,6 +29,7 @@ export interface ShareGuest {
   phone: string | null;
   short_code: string;
   invitation_sent_at: string | null;
+  pass_sent_at?: string | null;
   /** First names of the other people covered by this invitation (family, plus one). */
   members?: string[];
 }
@@ -37,32 +38,48 @@ interface ShareMenuProps {
   guest: ShareGuest;
   /** `icon` is a compact button for table rows; `split` sends the default message in one click. */
   variant?: 'icon' | 'split';
+  /** `invitation` sends the final invitation (entry pass) to a confirmed guest. */
+  kind?: 'save_the_date' | 'invitation';
   onSentChange?: (sentAt: string | null) => void;
 }
 
 /** Sends a guest their personal save-the-date link on WhatsApp, with a choice of messages. */
-export function ShareMenu({ guest, variant = 'icon', onSentChange }: ShareMenuProps) {
+export function ShareMenu({ guest, variant = 'icon', kind = 'save_the_date', onSentChange }: ShareMenuProps) {
   const { t } = useTranslation();
   const templates = useMessageTemplates();
   const [origin, setOrigin] = useState('');
-  const [sentAt, setSentAt] = useState(guest.invitation_sent_at);
+  const isInvitation = kind === 'invitation';
+  const initialSentAt = isInvitation ? (guest.pass_sent_at ?? null) : guest.invitation_sent_at;
+  const [sentAt, setSentAt] = useState(initialSentAt);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => setOrigin(window.location.origin), []);
-  useEffect(() => setSentAt(guest.invitation_sent_at), [guest.invitation_sent_at]);
+  useEffect(() => setSentAt(initialSentAt), [initialSentAt]);
 
   const link = origin ? buildInvitationUrl(origin, guest.short_code) : '';
+  const options = isInvitation ? INVITATION_OPTIONS : MESSAGE_OPTIONS;
+  const defaultId = isInvitation ? INVITATION_OPTIONS[0].id : templates.defaultId;
   const hasPhone = buildWhatsappUrl(guest.phone, '') !== null;
 
   const messageFor = (optionId: string) => {
     const members = guest.members ?? [];
+    if (isInvitation) {
+      const found = INVITATION_OPTIONS.find((o) => o.id === optionId) ?? INVITATION_OPTIONS[0];
+      const body = members.length > 0 ? found.bodyPlural : found.body;
+      return renderInvitationMessage(
+        body,
+        joinNames([guest.first_name, ...members], found.lang),
+        link,
+        found.lang
+      );
+    }
     const option = templates.getOption(optionId, members.length > 0);
     const names = joinNames([guest.first_name, ...members], option.lang);
     return renderInvitationMessage(option.body, names, link, option.lang);
   };
 
   const markSent = async () => {
-    const res = await markInvitationSentAction(guest.id, true);
+    const res = await markInvitationSentAction(guest.id, true, kind);
     if (res.ok) {
       setSentAt(res.sentAt);
       onSentChange?.(res.sentAt);
@@ -99,10 +116,10 @@ export function ShareMenu({ guest, variant = 'icon', onSentChange }: ShareMenuPr
           ? t('invitations.actions.pickMessage')
           : t('invitations.actions.pickMessageNoPhone')}
       </DropdownMenuLabel>
-      {MESSAGE_OPTIONS.map((option) => (
+      {options.map((option) => (
         <DropdownMenuItem key={option.id} onSelect={() => share(option.id)}>
           <span className="flex-1">{t(`invitations.messages.${option.labelKey}`)}</span>
-          {option.id === templates.defaultId && (
+          {option.id === defaultId && (
             <Check
               className="ml-2 h-4 w-4 text-primary"
               aria-label={t('invitations.actions.default')}
@@ -128,7 +145,7 @@ export function ShareMenu({ guest, variant = 'icon', onSentChange }: ShareMenuPr
             variant="ghost"
             size="icon"
             className="relative h-8 w-8"
-            title={t('invitations.actions.share')}
+            title={t(isInvitation ? 'invitations.delivery.send' : 'invitations.actions.share')}
           >
             <MessageCircle className="h-4 w-4" />
             {sentAt && (
@@ -154,7 +171,7 @@ export function ShareMenu({ guest, variant = 'icon', onSentChange }: ShareMenuPr
         size="sm"
         variant={sentAt ? 'outline' : 'default'}
         className="rounded-r-none"
-        onClick={() => share(templates.defaultId)}
+        onClick={() => share(defaultId)}
         disabled={!link}
       >
         {hasPhone ? (
@@ -165,7 +182,7 @@ export function ShareMenu({ guest, variant = 'icon', onSentChange }: ShareMenuPr
         {hasPhone
           ? sentAt
             ? t('invitations.actions.resend')
-            : t('invitations.actions.whatsapp')
+            : t(isInvitation ? 'invitations.delivery.send' : 'invitations.actions.whatsapp')
           : t('invitations.actions.copyMessage')}
       </Button>
       <DropdownMenu>

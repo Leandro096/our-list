@@ -22,9 +22,10 @@ import {
   SelectTrigger,
 } from '@/components/ui';
 
-import { useLocale, useTranslation } from '@/locales/i18n-provider';
+import { useTranslation } from '@/locales/i18n-provider';
 
 import { ShareMenu } from './share-menu';
+import { DeliveryStatus } from './delivery-status';
 import { useMessageTemplates } from './use-message-templates';
 
 export interface InvitationRow {
@@ -35,6 +36,7 @@ export interface InvitationRow {
   members: string[];
   short_code: string;
   invitation_sent_at: string | null;
+  pass_sent_at: string | null;
   status: string;
   family: number;
 }
@@ -49,7 +51,6 @@ export function InvitationsManager({
   siteUrl: string;
 }) {
   const { t } = useTranslation();
-  const { locale } = useLocale();
   const templates = useMessageTemplates();
   const [rows, setRows] = useState(guests);
   const [filter, setFilter] = useState<Filter>('todo');
@@ -87,6 +88,25 @@ export function InvitationsManager({
   const setSent = (id: string, sentAt: string | null) =>
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, invitation_sent_at: sentAt } : r)));
 
+  const setPassSent = (id: string, passSentAt: string | null) =>
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, pass_sent_at: passSentAt } : r)));
+
+  const toggleInvitation = (row: InvitationRow) => {
+    const previous = row.pass_sent_at;
+    setPassSent(row.id, previous ? null : new Date().toISOString());
+    startTransition(async () => {
+      const res = await markInvitationSentAction(row.id, !previous, 'invitation');
+      if (!res.ok) {
+        setPassSent(row.id, previous);
+        toast({
+          title: t('invitations.errors.saveFailed'),
+          description: t('invitations.errors.saveFailedHint'),
+          variant: 'destructive',
+        });
+      }
+    });
+  };
+
   const undoSent = (row: InvitationRow) => {
     const previous = row.invitation_sent_at;
     setSent(row.id, null);
@@ -102,17 +122,6 @@ export function InvitationsManager({
       }
     });
   };
-
-  const sentFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale === 'es' ? 'es-DO' : 'en-US', {
-        day: 'numeric',
-        month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-      }),
-    [locale]
-  );
 
   const filters: Array<{ id: Filter; count: number }> = [
     { id: 'todo', count: rows.length - sentCount },
@@ -274,20 +283,40 @@ export function InvitationsManager({
                   <p className="font-mono text-xs text-muted-foreground">
                     {formatPhone(row.phone) || row.phone || t('invitations.noPhone')}
                   </p>
-                  {sent && (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Check className="h-3 w-3 text-sage" />
-                      {t('invitations.sentAt', { date: sentFormatter.format(new Date(sent)) })}
-                    </p>
-                  )}
+                  <DeliveryStatus
+                    saveTheDateSentAt={row.invitation_sent_at}
+                    invitationSentAt={row.pass_sent_at}
+                    confirmed={row.status === 'confirmed'}
+                    className="pt-0.5"
+                  />
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  {row.status === 'confirmed' && (
+                    <Button variant="outline" size="sm" onClick={() => toggleInvitation(row)}>
+                      {row.pass_sent_at ? (
+                        <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                      ) : (
+                        <Check className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      {row.pass_sent_at
+                        ? t('invitations.actions.undo')
+                        : t('invitations.delivery.markInvitation')}
+                    </Button>
+                  )}
                   {sent && (
                     <Button variant="ghost" size="sm" onClick={() => undoSent(row)}>
                       <Undo2 className="mr-1.5 h-3.5 w-3.5" />
                       {t('invitations.actions.undo')}
                     </Button>
+                  )}
+                  {row.status === 'confirmed' && (
+                    <ShareMenu
+                      guest={row}
+                      variant="split"
+                      kind="invitation"
+                      onSentChange={(passSentAt) => setPassSent(row.id, passSentAt)}
+                    />
                   )}
                   <ShareMenu
                     guest={row}
