@@ -104,7 +104,7 @@ export function StoryTimeline({ today, localeTag }: { today: number; localeTag: 
   const todayPos = Math.min(100, Math.max(0, posOfDate(today)));
 
   // Dates that fall too close together share one marker and one hover.
-  const CLUSTER_GAP = 2.5;
+  const CLUSTER_GAP = 5;
   const clusters: Array<{ pos: number; entries: typeof items }> = [];
   for (const item of items) {
     const pos = posOfDate(item.start);
@@ -129,7 +129,7 @@ export function StoryTimeline({ today, localeTag }: { today: number; localeTag: 
             aria-hidden
           >
             <span className="block h-2 w-px bg-foreground/40" />
-            <span className="mt-1.5 block text-xs text-muted-foreground">{y}</span>
+            <span className="mt-4 block text-xs text-muted-foreground">{y}</span>
           </div>
         ))}
         {clusters.map((cluster) => {
@@ -145,12 +145,12 @@ export function StoryTimeline({ today, localeTag }: { today: number; localeTag: 
             <div
               key={first.key}
               className="group absolute top-3 -ml-2.5 -mt-3 max-sm:static"
-              style={{ left: `${pos}%` }}
+              style={{ left: `${pos}%`, '--pos': `${pos}%` } as React.CSSProperties}
             >
               <button
                 type="button"
                 aria-label={entries.map((e) => `${e.label}: ${t(e.key)}`).join('. ')}
-                className="flex h-6 w-5 items-center justify-center focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex h-6 w-5 items-center justify-center focus-visible:outline-2 focus-visible:outline-ring max-sm:absolute max-sm:left-[var(--pos)] max-sm:top-0 max-sm:-translate-x-1/2"
               >
                 <span
                   className={cn(
