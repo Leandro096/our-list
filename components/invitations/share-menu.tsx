@@ -44,7 +44,12 @@ interface ShareMenuProps {
 }
 
 /** Sends a guest their personal save-the-date link on WhatsApp, with a choice of messages. */
-export function ShareMenu({ guest, variant = 'icon', kind = 'save_the_date', onSentChange }: ShareMenuProps) {
+export function ShareMenu({
+  guest,
+  variant = 'icon',
+  kind = 'save_the_date',
+  onSentChange,
+}: ShareMenuProps) {
   const { t } = useTranslation();
   const templates = useMessageTemplates();
   const [origin, setOrigin] = useState('');
