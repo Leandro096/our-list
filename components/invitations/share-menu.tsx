@@ -86,14 +86,16 @@ export function ShareMenu({ guest, variant = 'icon', kind = 'save_the_date', onS
     }
   };
 
-  const copyText = async (text: string, notice: string) => {
+  const copyText = async (text: string, notice: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
       toast({ title: notice });
+      return true;
     } catch {
       toast({ title: t('invitations.errors.copyFailed'), variant: 'destructive' });
+      return false;
     }
   };
 
@@ -105,7 +107,10 @@ export function ShareMenu({ guest, variant = 'icon', kind = 'save_the_date', onS
       window.open(url, '_blank', 'noopener,noreferrer');
       void markSent();
     } else {
-      void copyText(message, t('invitations.actions.messageCopied'));
+      // No phone: the message is copied to be pasted elsewhere, which counts as sent.
+      void copyText(message, t('invitations.actions.messageCopied')).then((ok) => {
+        if (ok) void markSent();
+      });
     }
   };
 
