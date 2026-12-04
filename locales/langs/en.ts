@@ -62,6 +62,7 @@ export const en = {
     signOut: 'Sign out',
     signUp: 'Sign up',
     email: 'Email',
+    emailPlaceholder: 'you@example.com',
     password: 'Password',
     forgotPassword: 'Forgot password?',
     noAccount: "Don't have an account?",

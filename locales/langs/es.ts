@@ -64,6 +64,7 @@ export const es: Dictionary = {
     signOut: 'Cerrar sesión',
     signUp: 'Registrarse',
     email: 'Correo electrónico',
+    emailPlaceholder: 'ej.nombre@ejemplo.com',
     password: 'Contraseña',
     forgotPassword: '¿Olvidaste tu contraseña?',
     noAccount: '¿No tienes una cuenta?',
