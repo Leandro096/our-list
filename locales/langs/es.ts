@@ -295,6 +295,9 @@ export const es: Dictionary = {
     dietaryPlaceholder: 'ej. Vegetariano, Sin gluten',
     notesPlaceholder: 'Notas adicionales sobre este invitado',
     searchPlaceholder: 'Buscar invitados...',
+    statusUpdated: 'Estatus actualizado',
+    statusUpdateFailed: 'No se pudo actualizar el estatus',
+    changeStatus: 'Cambiar estatus',
     statuses: {
       invited: 'Invitado',
       pending: 'Pendiente',
@@ -671,6 +674,8 @@ export const es: Dictionary = {
     messages: {
       invitationEs: 'Invitación en español',
       invitationEn: 'Invitación en inglés',
+      reminderEs: 'Recordatorio en español',
+      reminderEn: 'Recordatorio en inglés',
       abroadEsFormal: 'Fuera del país, en español (formal)',
       abroadEsWarm: 'Fuera del país, en español (cercano)',
       abroadEnFormal: 'Fuera del país, en inglés (formal)',
@@ -703,6 +708,7 @@ export const es: Dictionary = {
       invitation: 'Invitación',
       sent: 'Enviado el {date}',
       pending: 'Sin enviar',
+      remind: 'Enviar recordatorio',
       markInvitation: 'Marcar invitación enviada',
     },
     sentShort: 'enviado',

@@ -1,13 +1,7 @@
-import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
-import { HomeClientPage } from './_home-client';
-
-export const metadata: Metadata = {
-  title: 'Wedding Guest List — Elegant Event Management',
-  description:
-    'Manage your wedding guest list with QR check-in, seating assignments, and real-time tracking.',
-};
-
+// There is no public landing page: "/" sends people to the dashboard.
+// The proxy redirects anonymous visitors from there to /auth/login.
 export default function Page() {
-  return <HomeClientPage />;
+  redirect('/dashboard');
 }

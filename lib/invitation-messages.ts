@@ -173,3 +173,24 @@ export const INVITATION_OPTIONS: InvitationOption[] = [
       'Hi {nombre}! 🤍\n\nThank you for confirming. We are so happy you will join us on {fecha}.\n\nHere is your invitation with all the details and your entry pass. Keep this link and show the QR code at the reception:\n{enlace}\n\nWith love,\n{pareja}',
   },
 ];
+
+// ---- Reminder, sent to guests who got the save the date but have not answered ----
+
+export const REMINDER_OPTIONS: InvitationOption[] = [
+  {
+    id: 'es',
+    lang: 'es',
+    labelKey: 'reminderEs',
+    body: '¡Hola {nombre}! 🤍\n\nTe escribimos para recordarte que nos casamos el {fecha} y todavía no hemos recibido tu respuesta. Nos ayuda mucho saber si podrás acompañarnos, sea cual sea tu respuesta.\n\nEntra a tu enlace personal y toca "Confirmar asistencia":\n{enlace}\n\n¡Gracias! Un abrazo grande,\n{pareja}',
+    bodyPlural:
+      '¡Hola {nombre}! 🤍\n\nLes escribimos para recordarles que nos casamos el {fecha} y todavía no hemos recibido su respuesta. Nos ayuda mucho saber si podrán acompañarnos, sea cual sea su respuesta.\n\nEntren a su enlace personal y toquen "Confirmar asistencia". En el mismo enlace pueden responder por todos:\n{enlace}\n\n¡Gracias! Un abrazo grande,\n{pareja}',
+  },
+  {
+    id: 'en',
+    lang: 'en',
+    labelKey: 'reminderEn',
+    body: 'Hi {nombre}! 🤍\n\nA quick reminder that we are getting married on {fecha} and we have not received your reply yet. It helps us a lot to know whether you can join us, whatever your answer is.\n\nOpen your personal link and tap "Confirm attendance":\n{enlace}\n\nThank you! Big hug,\n{pareja}',
+    bodyPlural:
+      'Hi {nombre}! 🤍\n\nA quick reminder that we are getting married on {fecha} and we have not received your reply yet. It helps us a lot to know whether you can join us, whatever your answer is.\n\nOpen your personal link and tap "Confirm attendance". You can answer for everyone in the same link:\n{enlace}\n\nThank you! Big hug,\n{pareja}',
+  },
+];

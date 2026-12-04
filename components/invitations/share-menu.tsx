@@ -3,8 +3,13 @@
 import { useState, useEffect } from 'react';
 import { Copy, Check, ChevronDown, MessageCircle } from 'lucide-react';
 
-import { joinNames, MESSAGE_OPTIONS, INVITATION_OPTIONS } from '@/lib/invitation-messages';
 import { buildWhatsappUrl, buildInvitationUrl, renderInvitationMessage } from '@/lib/invitation';
+import {
+  joinNames,
+  MESSAGE_OPTIONS,
+  REMINDER_OPTIONS,
+  INVITATION_OPTIONS,
+} from '@/lib/invitation-messages';
 
 import { toast } from '@/hooks';
 import { markInvitationSentAction } from '@/app/dashboard/invitations/actions';
@@ -38,8 +43,11 @@ interface ShareMenuProps {
   guest: ShareGuest;
   /** `icon` is a compact button for table rows; `split` sends the default message in one click. */
   variant?: 'icon' | 'split';
-  /** `invitation` sends the final invitation (entry pass) to a confirmed guest. */
-  kind?: 'save_the_date' | 'invitation';
+  /**
+   * `invitation` sends the final invitation (entry pass) to a confirmed guest.
+   * `reminder` nudges a guest who has the save the date but has not answered; it is not tracked.
+   */
+  kind?: 'save_the_date' | 'invitation' | 'reminder';
   onSentChange?: (sentAt: string | null) => void;
 }
 
@@ -54,6 +62,9 @@ export function ShareMenu({
   const templates = useMessageTemplates();
   const [origin, setOrigin] = useState('');
   const isInvitation = kind === 'invitation';
+  const isReminder = kind === 'reminder';
+  const isFixedText = isInvitation || isReminder;
+  const fixedOptions = isReminder ? REMINDER_OPTIONS : INVITATION_OPTIONS;
   const initialSentAt = isInvitation ? (guest.pass_sent_at ?? null) : guest.invitation_sent_at;
   const [sentAt, setSentAt] = useState(initialSentAt);
   const [copied, setCopied] = useState(false);
@@ -62,14 +73,14 @@ export function ShareMenu({
   useEffect(() => setSentAt(initialSentAt), [initialSentAt]);
 
   const link = origin ? buildInvitationUrl(origin, guest.short_code) : '';
-  const options = isInvitation ? INVITATION_OPTIONS : MESSAGE_OPTIONS;
-  const defaultId = isInvitation ? INVITATION_OPTIONS[0].id : templates.defaultId;
+  const options = isFixedText ? fixedOptions : MESSAGE_OPTIONS;
+  const defaultId = isFixedText ? fixedOptions[0].id : templates.defaultId;
   const hasPhone = buildWhatsappUrl(guest.phone, '') !== null;
 
   const messageFor = (optionId: string) => {
     const members = guest.members ?? [];
-    if (isInvitation) {
-      const found = INVITATION_OPTIONS.find((o) => o.id === optionId) ?? INVITATION_OPTIONS[0];
+    if (isFixedText) {
+      const found = fixedOptions.find((o) => o.id === optionId) ?? fixedOptions[0];
       const body = members.length > 0 ? found.bodyPlural : found.body;
       return renderInvitationMessage(
         body,
@@ -84,6 +95,7 @@ export function ShareMenu({
   };
 
   const markSent = async () => {
+    if (isReminder) return;
     const res = await markInvitationSentAction(guest.id, true, kind);
     if (res.ok) {
       setSentAt(res.sentAt);
@@ -155,7 +167,13 @@ export function ShareMenu({
             variant="ghost"
             size="icon"
             className="relative h-8 w-8"
-            title={t(isInvitation ? 'invitations.delivery.send' : 'invitations.actions.share')}
+            title={t(
+              isInvitation
+                ? 'invitations.delivery.send'
+                : isReminder
+                  ? 'invitations.delivery.remind'
+                  : 'invitations.actions.share'
+            )}
           >
             <MessageCircle className="h-4 w-4" />
             {sentAt && (
@@ -192,7 +210,13 @@ export function ShareMenu({
         {hasPhone
           ? sentAt
             ? t('invitations.actions.resend')
-            : t(isInvitation ? 'invitations.delivery.send' : 'invitations.actions.whatsapp')
+            : t(
+                isInvitation
+                  ? 'invitations.delivery.send'
+                  : isReminder
+                    ? 'invitations.delivery.remind'
+                    : 'invitations.actions.whatsapp'
+              )
           : t('invitations.actions.copyMessage')}
       </Button>
       <DropdownMenu>

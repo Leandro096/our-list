@@ -11,6 +11,7 @@ import { buildInvitationUrl, renderInvitationMessage } from '@/lib/invitation';
 import { toast } from '@/hooks';
 import { markInvitationSentAction } from '@/app/dashboard/invitations/actions';
 
+import { GuestStatusSelect } from '@/components/guests/guest-status-select';
 import {
   Input,
   Button,
@@ -309,6 +310,16 @@ export function InvitationsManager({
                       <Undo2 className="mr-1.5 h-3.5 w-3.5" />
                       {t('invitations.actions.undo')}
                     </Button>
+                  )}
+                  <GuestStatusSelect
+                    guestId={row.id}
+                    status={row.status}
+                    onChange={(status) =>
+                      setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, status } : r)))
+                    }
+                  />
+                  {sent && row.status === 'pending' && (
+                    <ShareMenu guest={row} variant="split" kind="reminder" />
                   )}
                   {row.status === 'confirmed' && (
                     <ShareMenu

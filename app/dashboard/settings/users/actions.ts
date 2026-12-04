@@ -248,13 +248,28 @@ export async function deleteUserAction(userId: string): Promise<void> {
     throw new Error('Solo un Super Admin puede eliminar a otro Super Admin.');
   }
 
-  await admin.from('user_roles').delete().eq('user_id', userId);
+  // Detach the user from everything that references them, checking each step:
+  // a silent failure here is what used to make the final delete fail.
+  const detach = [
+    admin.from('guests').update({ created_by: null }).eq('created_by', userId),
+    admin.from('tables').update({ created_by: null }).eq('created_by', userId),
+    admin.from('user_roles').update({ assigned_by: null }).eq('assigned_by', userId),
+    // Needs scan_logs.scanned_by to be nullable (see supabase/migrations/20261203_user_deletion.sql).
+    admin.from('scan_logs').update({ scanned_by: null }).eq('scanned_by', userId),
+    admin.from('user_roles').delete().eq('user_id', userId),
+  ];
+  for (const result of await Promise.all(detach)) {
+    if (result.error) {
+      throw new Error(`No se pudo desvincular al usuario: ${result.error.message}`);
+    }
+  }
+
+  // The profile row references auth.users, so it has to go first.
+  const { error: profileError } = await admin.from('users').delete().eq('id', userId);
+  if (profileError) throw new Error(`No se pudo eliminar el perfil: ${profileError.message}`);
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) throw new Error(error.message);
-
-  // Remove the profile row if no cascade did it already.
-  await admin.from('users').delete().eq('id', userId);
 
   revalidatePath('/dashboard/settings/users');
 }

@@ -292,6 +292,9 @@ export const en = {
     dietaryPlaceholder: 'e.g., Vegetarian, Gluten-free',
     notesPlaceholder: 'Any additional notes about this guest',
     searchPlaceholder: 'Search guests...',
+    statusUpdated: 'Status updated',
+    statusUpdateFailed: 'Could not update the status',
+    changeStatus: 'Change status',
     statuses: {
       invited: 'Invited',
       pending: 'Pending',
@@ -665,6 +668,8 @@ export const en = {
     messages: {
       invitationEs: 'Invitation in Spanish',
       invitationEn: 'Invitation in English',
+      reminderEs: 'Reminder in Spanish',
+      reminderEn: 'Reminder in English',
       abroadEsFormal: 'Abroad, in Spanish (formal)',
       abroadEsWarm: 'Abroad, in Spanish (warm)',
       abroadEnFormal: 'Abroad, in English (formal)',
@@ -697,6 +702,7 @@ export const en = {
       invitation: 'Invitation',
       sent: 'Sent {date}',
       pending: 'Not sent',
+      remind: 'Send reminder',
       markInvitation: 'Mark invitation sent',
     },
     sentShort: 'sent',

@@ -21,6 +21,7 @@ import { useLocale, useTranslation } from '@/locales/i18n-provider';
 import { GuestForm } from './guest-form';
 import { QRCodeDisplay } from './qr-code-display';
 import { InvitationActions } from './invitation-actions';
+import { GuestStatusSelect } from './guest-status-select';
 
 type DialogData = Awaited<ReturnType<typeof getGuestDialogDataAction>>;
 type Tab = 'summary' | 'edit' | 'saveTheDate' | 'qr';
@@ -123,6 +124,7 @@ function ExistingGuest({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [version, setVersion] = useState(0);
   const [data, setData] = useState<DialogData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -175,13 +177,21 @@ function ExistingGuest({
           )}
         </div>
         <DialogDescription asChild>
-          <p className="mt-1 inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <span
               aria-hidden
               className={cn('h-2 w-2 rounded-full', STATUS_DOT[guest.status] ?? 'bg-border')}
             />
-            {t(`guests.statuses.${guest.status}`)}
-          </p>
+            <GuestStatusSelect
+              key={guest.status}
+              guestId={guest.id}
+              status={guest.status}
+              onChange={() => {
+                setVersion((v) => v + 1);
+                router.refresh();
+              }}
+            />
+          </div>
         </DialogDescription>
 
         <div
