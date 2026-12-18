@@ -209,7 +209,7 @@ export function ShareMenu({
         )}
         {hasPhone
           ? sentAt
-            ? t('invitations.actions.resend')
+            ? t(isInvitation ? 'invitations.delivery.resend' : 'invitations.actions.resend')
             : t(
                 isInvitation
                   ? 'invitations.delivery.send'

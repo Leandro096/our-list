@@ -77,6 +77,7 @@ export interface GuestFilters {
   q: string;
   status: string;
   categoryIds: string[];
+  categoryMode: 'any' | 'all';
   eventTypes: string[];
   sort: string;
   order: string;
@@ -202,6 +203,7 @@ export function GuestList({
     if (next.q) qs.set('q', next.q);
     if (next.status && next.status !== 'all') qs.set('status', next.status);
     if (next.categoryIds.length > 0) qs.set('category', next.categoryIds.join(','));
+    if (next.categoryIds.length > 1 && next.categoryMode === 'all') qs.set('catMode', 'all');
     if (next.eventTypes.length > 0) qs.set('events', next.eventTypes.join(','));
     if (next.sort !== 'first_name') qs.set('sort', next.sort);
     if (next.order !== 'asc') qs.set('order', next.order);
@@ -290,7 +292,14 @@ export function GuestList({
   function handleResetFilters() {
     dispatch({ type: 'UPDATE', payload: { searchInput: '', filtersOpen: false } });
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    navigate({ q: '', status: 'all', categoryIds: [], eventTypes: [], page: 1 });
+    navigate({
+      q: '',
+      status: 'all',
+      categoryIds: [],
+      categoryMode: 'any',
+      eventTypes: [],
+      page: 1,
+    });
   }
 
   // ---- Pagination ----
@@ -314,7 +323,12 @@ export function GuestList({
   function getCategoryFilterLabel() {
     if (selectedCategories.length === 0) return t('guests.allCategories');
     if (selectedCategories.length === 1) return selectedCategories[0].name;
-    return t('guests.categoriesSelected', { count: selectedCategories.length });
+    return t(
+      currentParams.categoryMode === 'any'
+        ? 'guests.categoriesSelectedAny'
+        : 'guests.categoriesSelectedAll',
+      { count: selectedCategories.length }
+    );
   }
 
   function toggleCategoryFilter(categoryId: string) {
@@ -372,6 +386,37 @@ export function GuestList({
               {t('guests.allCategories')}
             </DropdownMenuCheckboxItem>
             {categories.length > 0 && <DropdownMenuSeparator />}
+            {categories.length > 1 && (
+              <div className="px-2 pb-1.5 pt-1">
+                <div
+                  role="radiogroup"
+                  aria-label={t('guests.categoryMode')}
+                  className="grid grid-cols-2 gap-1 rounded-md bg-muted p-0.5"
+                >
+                  {(['any', 'all'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={currentParams.categoryMode === mode}
+                      title={t(`guests.categoryMode_${mode}_hint`)}
+                      onClick={() => navigate({ categoryMode: mode, page: 1 })}
+                      className={cn(
+                        'rounded px-2 py-1 text-xs transition-colors',
+                        currentParams.categoryMode === mode
+                          ? 'bg-background font-medium shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {t(`guests.categoryMode_${mode}`)}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+                  {t(`guests.categoryMode_${currentParams.categoryMode}_hint`)}
+                </p>
+              </div>
+            )}
             {categories.map((cat) => (
               <DropdownMenuCheckboxItem
                 key={cat.id}

@@ -19,6 +19,8 @@ export default async function GuestsPage({
     .map((value) => value.trim())
     .filter((value) => value.length > 0 && value !== 'all');
 
+  const categoryMode = params.catMode === 'all' ? 'all' : 'any';
+
   const eventTypes = (params.events ?? '')
     .split(',')
     .map((v) => v.trim())
@@ -37,6 +39,7 @@ export default async function GuestsPage({
       search: params.q,
       status: params.status,
       categoryIds,
+      categoryMode,
       eventTypes,
       sortBy,
       sortOrder,
@@ -100,6 +103,7 @@ export default async function GuestsPage({
           q: params.q ?? '',
           status: params.status ?? 'all',
           categoryIds,
+          categoryMode,
           eventTypes,
           sort: sortBy,
           order: sortOrder,

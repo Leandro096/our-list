@@ -314,6 +314,11 @@ $$;
 --   Both values → OR of the two conditions above
 -- ============================================================
 
+-- Drop the previous 8-argument signature so the new one does not become an ambiguous overload.
+DROP FUNCTION IF EXISTS public.get_guests_paginated(
+  TEXT, TEXT, UUID[], TEXT[], TEXT, TEXT, INTEGER, INTEGER
+);
+
 CREATE OR REPLACE FUNCTION public.get_guests_paginated(
   p_search        TEXT     DEFAULT NULL,
   p_status        TEXT     DEFAULT NULL,
@@ -322,7 +327,8 @@ CREATE OR REPLACE FUNCTION public.get_guests_paginated(
   p_sort_by       TEXT     DEFAULT 'first_name',
   p_sort_order    TEXT     DEFAULT 'asc',
   p_page          INTEGER  DEFAULT 1,
-  p_page_size     INTEGER  DEFAULT 50
+  p_page_size     INTEGER  DEFAULT 50,
+  p_category_mode TEXT     DEFAULT 'any'
 )
 RETURNS TABLE (
   id                   UUID,
@@ -383,7 +389,8 @@ BEGIN
         -- Status
         AND ($2 IS NULL OR $2 = 'all' OR g.status::TEXT = $2)
 
-        -- Categories: guest must have ALL selected categories
+        -- Categories: $7 = 'all' → guest has ALL selected categories
+        --             otherwise  → guest has AT LEAST ONE selected category (inclusive)
         AND (
           $3 IS NULL
           OR array_length($3::UUID[], 1) IS NULL
@@ -392,7 +399,7 @@ BEGIN
             FROM guest_categories gc
             WHERE gc.guest_id = g.id
               AND gc.category_id = ANY($3::UUID[])
-          ) = array_length($3::UUID[], 1)
+          ) >= CASE WHEN $7 = 'all' THEN array_length($3::UUID[], 1) ELSE 1 END
         )
 
         -- Event type filter — four mutually exclusive segments, OR-combined:
@@ -540,11 +547,11 @@ BEGIN
   $q$, v_sort_col, v_sort_dir);
 
   RETURN QUERY EXECUTE v_sql
-    USING p_search, p_status, p_category_ids, p_event_types, p_page_size, v_offset;
+    USING p_search, p_status, p_category_ids, p_event_types, p_page_size, v_offset, p_category_mode;
 END;
 $$;
 
 -- Allow authenticated users to call this function
 GRANT EXECUTE ON FUNCTION public.get_guests_paginated(
-  TEXT, TEXT, UUID[], TEXT[], TEXT, TEXT, INTEGER, INTEGER
+  TEXT, TEXT, UUID[], TEXT[], TEXT, TEXT, INTEGER, INTEGER, TEXT
 ) TO authenticated;

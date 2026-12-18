@@ -110,6 +110,8 @@ export interface GuestListParams {
   search?: string;
   status?: string;
   categoryIds?: string[];
+  /** 'any' = guest has at least one selected category; 'all' = guest has every one. */
+  categoryMode?: 'any' | 'all';
   eventTypes?: string[];
   sortBy?: 'first_name' | 'last_name' | 'status' | 'created_at';
   sortOrder?: 'asc' | 'desc';
@@ -130,6 +132,7 @@ async function getGuestsPaginated(
     search,
     status,
     categoryIds,
+    categoryMode = 'any',
     eventTypes,
     sortBy = 'first_name',
     sortOrder = 'asc',
@@ -146,6 +149,7 @@ async function getGuestsPaginated(
     p_sort_order: sortOrder,
     p_page: page,
     p_page_size: pageSize,
+    p_category_mode: categoryMode,
   });
 
   if (error) throw error;

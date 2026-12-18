@@ -42,7 +42,14 @@ export interface InvitationRow {
   family: number;
 }
 
-type Filter = 'todo' | 'sent' | 'all';
+const FILTERS = ['all', 'none', 'saveTheDate', 'invitation', 'both'] as const;
+type Filter = (typeof FILTERS)[number];
+
+/** Which of the two sends a guest has received. */
+function deliveryOf(row: InvitationRow): Exclude<Filter, 'all'> {
+  if (row.invitation_sent_at) return row.pass_sent_at ? 'both' : 'saveTheDate';
+  return row.pass_sent_at ? 'invitation' : 'none';
+}
 
 export function InvitationsManager({
   guests,
@@ -54,7 +61,7 @@ export function InvitationsManager({
   const { t } = useTranslation();
   const templates = useMessageTemplates();
   const [rows, setRows] = useState(guests);
-  const [filter, setFilter] = useState<Filter>('todo');
+  const [filter, setFilter] = useState<Filter>('none');
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(false);
   const [plural, setPlural] = useState(false);
@@ -79,8 +86,7 @@ export function InvitationsManager({
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows.filter((r) => {
-      if (filter === 'todo' && r.invitation_sent_at) return false;
-      if (filter === 'sent' && !r.invitation_sent_at) return false;
+      if (filter !== 'all' && deliveryOf(r) !== filter) return false;
       if (!q) return true;
       return `${r.first_name} ${r.last_name}`.toLowerCase().includes(q);
     });
@@ -124,11 +130,10 @@ export function InvitationsManager({
     });
   };
 
-  const filters: Array<{ id: Filter; count: number }> = [
-    { id: 'todo', count: rows.length - sentCount },
-    { id: 'sent', count: sentCount },
-    { id: 'all', count: rows.length },
-  ];
+  const filters = FILTERS.map((id) => ({
+    id,
+    count: id === 'all' ? rows.length : rows.filter((r) => deliveryOf(r) === id).length,
+  }));
 
   return (
     <div className="space-y-5">
@@ -225,8 +230,8 @@ export function InvitationsManager({
         </div>
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="tablist" className="inline-flex gap-5 border-b border-border">
+      <div className="flex flex-col gap-3">
+        <div role="tablist" className="flex flex-wrap gap-x-5 border-b border-border">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -259,7 +264,7 @@ export function InvitationsManager({
 
       {visible.length === 0 ? (
         <p className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
-          {filter === 'todo' && !query
+          {filter === 'none' && !query
             ? t('invitations.empty.allSent')
             : t('invitations.empty.none')}
         </p>
@@ -301,14 +306,14 @@ export function InvitationsManager({
                         <Check className="mr-1.5 h-3.5 w-3.5" />
                       )}
                       {row.pass_sent_at
-                        ? t('invitations.actions.undo')
+                        ? t('invitations.delivery.undoInvitation')
                         : t('invitations.delivery.markInvitation')}
                     </Button>
                   )}
                   {sent && (
                     <Button variant="ghost" size="sm" onClick={() => undoSent(row)}>
                       <Undo2 className="mr-1.5 h-3.5 w-3.5" />
-                      {t('invitations.actions.undo')}
+                      {t('invitations.delivery.undoSaveTheDate')}
                     </Button>
                   )}
                   <GuestStatusSelect
